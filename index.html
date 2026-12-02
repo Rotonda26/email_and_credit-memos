@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rotonda Antwort-Generator · Anmeldepostfach</title>
+  <style>
+    :root{
+      --tuerkis:#A2C7C7; --tuerkis-dark:#7FAEAE; --tuerkis-soft:#E3EEEE; --grau:#F3F4F5;
+      --text:#2B2F33; --muted:#5F666D; --line:#D9DEE2; --white:#FFFFFF;
+      --danger:#9B3A2E; --dangerBg:#F8E4E0; --ok:#2F6B5E; --okBg:#E3EEEE;
+      --shadow:0 12px 32px rgba(43,47,51,.08); --radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Calibri, Carlito, "Segoe UI", Arial, sans-serif;background:var(--grau);color:var(--text);line-height:1.45;min-height:100vh}
+    .wrap{max-width:1240px;margin:0 auto;padding:34px 20px 58px}
+    header{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-bottom:22px}
+    .hero,.info,.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero{padding:28px;border-top:6px solid var(--tuerkis)}.info{padding:28px}
+    .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--tuerkis-dark);font-weight:700;margin-bottom:10px}
+    h1{font-size:38px;line-height:1.06;margin:0 0 6px;color:var(--text)} h2{font-size:22px;margin:0 0 12px} h3{font-size:16px;margin:20px 0 8px;color:var(--text)}
+    .info ol{margin:0;padding-left:20px;color:var(--muted);font-size:15px}.info li{margin:4px 0}
+    .badge{display:inline-flex;margin-top:14px;background:var(--tuerkis-soft);border:1px solid var(--tuerkis);border-radius:999px;padding:7px 12px;color:var(--text);font-weight:700;font-size:13px}
+    .grid{display:grid;grid-template-columns:440px 1fr;gap:22px;align-items:start}.panel{padding:22px}
+    label{display:block;font-size:14px;font-weight:700;color:var(--text);margin:14px 0 7px}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--text);padding:12px 13px;font-size:15px;outline:none;font-family:inherit}
+    textarea{min-height:96px;resize:vertical}
+    #mail{min-height:260px}
+    input:focus,textarea:focus,select:focus{border-color:var(--tuerkis-dark);box-shadow:0 0 0 4px rgba(162,199,199,.35)}
+    .hint{font-size:13px;color:var(--muted);margin-top:7px}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .btn{border:0;border-radius:999px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
+    .primary{background:var(--tuerkis);color:var(--text)}.primary:hover{background:var(--tuerkis-dark)}
+    .secondary{background:var(--grau);color:var(--text);border:1px solid var(--line)}.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+    .btn[disabled]{opacity:.55;cursor:not-allowed}
+    details{margin-top:14px;border:1px solid var(--line);background:var(--grau);border-radius:14px;padding:12px 14px} summary{cursor:pointer;font-weight:700;color:var(--text)}
+    .status{display:none;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--grau);color:var(--text);font-size:14px}.status.show{display:block}.status.err{background:var(--dangerBg);color:var(--danger)}.status.ok{background:var(--okBg);color:var(--ok)}
+    .meta{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{font-size:13px;border-radius:999px;background:var(--tuerkis-soft);border:1px solid var(--tuerkis);padding:6px 11px;color:var(--text);font-weight:700}
+    .chip.low{background:var(--dangerBg);border-color:#E5B9B1;color:var(--danger)}
+    .anliegen{background:var(--grau);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--text);margin-bottom:12px}
+    .warn{background:var(--dangerBg);border:1px solid #E5B9B1;color:var(--danger);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px}
+    #antwort{min-height:340px;font-size:15px;line-height:1.55;color:#000}
+    .list{margin:0;padding-left:20px;font-size:15px}.list li{margin:4px 0}
+    .ph{display:inline-block;background:#FFF3C4;border:1px solid #E8D48A;border-radius:8px;padding:2px 7px;margin:3px 4px 0 0;font-size:14px}
+    .empty{color:var(--muted);font-size:16px;padding:40px 10px;text-align:center}
+    .loader{display:inline-block;width:14px;height:14px;border:2px solid rgba(43,47,51,.25);border-top-color:var(--text);border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:-2px}@keyframes spin{to{transform:rotate(360deg)}}
+    .footer{font-size:13px;color:var(--muted);margin-top:16px}.hidden{display:none!important}
+    @media(max-width:980px){header,.grid{grid-template-columns:1fr}h1{font-size:30px}}
+  
+  .topnav{display:flex;gap:8px;margin:0 0 18px}
+  .topnav a{text-decoration:none;font-family:inherit;font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text)}
+  .topnav a.active{background:var(--tuerkis);border-color:var(--tuerkis)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html" class="active">Antworten</a><a href="gutschrift.html" class="">Gutschriften</a></nav>
+  <header>
+    <section class="hero">
+      <div class="eyebrow">Rotonda Business Club</div>
+      <h1>Antwort-Generator Anmeldepostfach</h1>
+    </section>
+    <aside class="info">
+      <h2>So geht's</h2>
+      <ol>
+        <li>Mail in Outlook öffnen, Text markieren und kopieren</li>
+        <li>Links einfügen, fehlende Infos ergänzen (Betrag, Link …)</li>
+        <li>„Antwort erstellen“ klicken</li>
+        <li>Gelb markierte Platzhalter ersetzen, Text prüfen</li>
+        <li>Kopieren, in Outlook als Antwort einfügen, senden</li>
+      </ol>
+    </aside>
+  </header>
+
+  <main class="grid">
+    <section class="panel">
+      <label for="mail">Eingegangene Mail</label>
+      <textarea id="mail" placeholder="Hier die komplette Mail einfügen, inklusive Name und Signatur des Absenders."></textarea>
+
+      <label for="zusatz">Was die KI nicht wissen kann (optional)</label>
+      <textarea id="zusatz" placeholder="z. B. Eventname und Datum, Betrag 49 €, Zahlungslink, ist Mitglied, Rückerstattung bereits veranlasst …"></textarea>
+      <div class="hint">Alles, was hier fehlt, erscheint im Entwurf als [Platzhalter].</div>
+
+      <label for="typ">Anfragetyp</label>
+      <select id="typ"><option value="auto">Automatisch erkennen</option></select>
+
+      <div class="btns">
+        <button class="btn primary" id="generate"><span id="genLabel">Antwort erstellen</span></button>
+        <button class="btn ghost" id="reset">Neu beginnen</button>
+      </div>
+      <div class="status" id="status"></div>
+
+      <details id="settings">
+        <summary>Einstellungen · API-Key</summary>
+        <label for="apiKey">Google AI Studio API-Key</label>
+        <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" />
+        <div class="hint">Derselbe Key wie im Kommunikationsgenerator. Er wird nur lokal in diesem Browser gespeichert.</div>
+        <div class="btns">
+          <button class="btn secondary" id="saveKey">Key speichern</button>
+          <button class="btn ghost" id="clearKey">Key löschen</button>
+        </div>
+      </details>
+      <p class="footer">Keine Kontonummern, Kreditkartendaten oder Gesundheitsdetails einfügen. Der Generator sendet nichts selbst.</p>
+    </section>
+
+    <section class="panel">
+      <div id="empty" class="empty">Hier erscheint Ihr Antwortentwurf.</div>
+      <div id="results" class="hidden">
+        <div class="meta" id="meta"></div>
+        <div class="anliegen" id="anliegen"></div>
+        <div class="warn hidden" id="warn"></div>
+
+        <label for="antwort">Antwortentwurf (direkt bearbeitbar)</label>
+        <textarea id="antwort"></textarea>
+        <details style="margin-top:10px"><summary>Signatur (wird beim Kopieren automatisch angehängt)</summary><div id="sigPreview" style="margin-top:10px;font-size:14px"></div></details>
+        <div id="phBox" class="hidden" style="margin-top:8px"><span class="hint">Noch zu ersetzen: </span><span id="phList"></span></div>
+
+        <div class="btns">
+          <button class="btn primary" id="copy">Text inkl. Signatur kopieren</button>
+        </div>
+
+        <h3>Intern noch zu tun</h3>
+        <ul class="list" id="todos"></ul>
+
+        <h3>Anpassen</h3>
+        <input id="wunsch" placeholder="z. B. kürzer, förmlicher, Rückerstattung schon erledigt erwähnen …" />
+        <div class="btns">
+          <button class="btn secondary" id="regenerate"><span id="regLabel">Neu formulieren</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ===== WISSEN (wird regelmäßig aktualisiert) ===== */
+/* Wissensdatei Antwort-Generator Anmeldepostfach
+   Stand: 30.11.2026 · Quelle: Antwort-Playbook Anmeldepostfach (Auswertung gesendete Mails anmeldung@rotonda.de)
+   Diese Datei wird regelmäßig aktualisiert. Das Programm (index.html) bleibt dabei unverändert. */
+window.ROTONDA_WISSEN = {
+  stand: "30.11.2026",
+
+  ton: [
+    "Sie-Ansprache. Nicht gendern. Kurze, klare Sätze. 3 bis 6 Sätze pro Antwort.",
+    "Anrede Mitglieder und bekannte Kontakte: 'Liebe Frau [Nachname],' / 'Lieber Herr [Nachname],'.",
+    "Anrede Erstkontakt, Zahlungsforderung (Ausfallpauschale, Nachberechnung) und Beschwerde: 'Sehr geehrte Frau [Nachname],' / 'Sehr geehrter Herr [Nachname],'.",
+    "Ist unklar, ob Mitglied oder bekannter Kontakt: 'Liebe Frau / Lieber Herr' verwenden.",
+    "Titel wie 'Dr.' immer übernehmen. Namen exakt so schreiben wie in der Mail des Absenders.",
+    "Nach der Anrede klein weiter: 'vielen Dank für Ihre Nachricht.'",
+    "Aufbau: Anrede, Dank in einem Satz, Anliegen kurz in eigenen Worten bestätigen, Lösung oder was erledigt ist, nächster Schritt mit Link, Frist oder Ansprechperson, positiver Ausblick.",
+    "'wir' für Regeln und Team, 'ich' für eine konkrete Handlung ('Ich habe Sie von der Liste genommen.').",
+    "Regeln immer kurz begründen, z. B. 'Da die Plätze begrenzt sind und wir sie verbindlich reservieren, ...'. Nicht schreiben 'Leider haben wir keinen Einfluss'.",
+    "Bei Fehlern auf unserer Seite: kurz entschuldigen und sagen, was behoben ist. Keine langen Erklärungen.",
+    "Keine Emojis. Keine Floskeln wie 'Ich hoffe, das hilft'.",
+    "Keine Grußformel und keine Signatur schreiben. Die Outlook-Signatur ergänzt 'Herzliche Grüße' und den Namen."
+  ],
+
+  regeln: [
+    "Rechnungen, Gutschriften und Rückerstattungen erstellt und versendet das Eventteam selbst. Nie an die Buchhaltung verweisen oder weiterleiten und nie schreiben, dass etwas mit der Buchhaltung geklärt wird.",
+    "Stornierung ist bis 48 Stunden vor Veranstaltungsbeginn kostenfrei. Bereits gezahlte Beträge werden erstattet, dazu gibt es einen Beleg bzw. eine Gutschrift, keine separate Stornorechnung.",
+    "Absage innerhalb von 48 Stunden vor Beginn: keine Erstattung.",
+    "Wer angemeldet ist, nicht erscheint und nicht absagt (No-Show), erhält eine Ausfallpauschale per Zahlungslink. Der Betrag hängt von der Veranstaltung ab und wird nie erfunden.",
+    "Nicht-Mitglieder melden sich über Eventbrite an. Zahlung und Rechnung laufen dort. Die Rechnung kommt nach der Zahlung automatisch von Eventbrite. Eine Rechnung vorab stellt Rotonda nicht aus.",
+    "Namen oder Rechnungsdaten einer Eventbrite-Buchung ändert der Gast selbst: bei Eventbrite mit der Bestell-E-Mail anmelden, unter 'Tickets' die Bestellung öffnen, über 'Bearbeiten' ändern, Rechnung neu herunterladen.",
+    "Mitgliedsnummern sind persönlich und nicht übertragbar. Ohne gültige eigene Nummer gilt der Gästepreis.",
+    "Als Nicht-Mitglied kann man bis zu dreimal an Veranstaltungen teilnehmen.",
+    "Die Anmeldung erfolgt auf der Veranstaltungsseite. Ganz unten stehen die Anmeldung für Mitglieder, für Nicht-Mitglieder und das Formular für Begleitpersonen.",
+    "Kurzfristige Teilnahme: Zahlungslink schicken. Nach Zahlungseingang steht die Person auf der Teilnehmerliste und bekommt die Teilnahme-Mail.",
+    "Nachberechnung bei Nicht-Mitgliedern nach Teilnahme: Zahlung per Zahlungslink innerhalb von drei Tagen.",
+    "Rechnungen gehen an die E-Mail-Adresse, mit der die Person angemeldet wurde.",
+    "Rechnungsadresse ändern: anbieten, die Ergänzung handschriftlich mit Firmenstempel vorzunehmen, und fragen, ob die Adresse dauerhaft hinterlegt werden soll.",
+    "Beträge, Daten, Uhrzeiten, Orte, Links und Namen von Kolleginnen niemals erfinden. Fehlt etwas, Platzhalter in eckigen Klammern setzen, z. B. [Betrag], [Zahlungslink], [Datum]."
+  ],
+
+  menschEntscheidet: [
+    "Beschwerden oder Unzufriedenheit, auch höflich formuliert",
+    "Kulanzwünsche: Erstattung innerhalb der 48 Stunden, Erlass einer Ausfallpauschale, Sonderpreise",
+    "Absagen oder Verschiebungen von Veranstaltungen durch Rotonda",
+    "Fehlerhaft versendete Systemmails (mehrere Betroffene)",
+    "Speaker, Partner, Sponsoren",
+    "Interesse an einer Mitgliedschaft",
+    "Datenlöschung und Datenschutz",
+    "Unklarer Zahlungsstatus"
+  ],
+
+  zustaendigkeiten: [
+    { thema: "Events Köln", wer: "Janina Vensky" },
+    { thema: "Events München", wer: "Yvonne Eckert, Natalie Bräuninger" },
+    { thema: "Events Düsseldorf", wer: "Sabine Falke" },
+    { thema: "Events Hamburg", wer: "Katja Zieroth" },
+    { thema: "Immobilien und SphereRaum", wer: "Tina Hantel" },
+    { thema: "Rechnungen, Gutschriften, Rückerstattungen", wer: "Das Eventteam selbst. Nicht an die Buchhaltung weiterleiten." },
+    { thema: "Raumbuchungen", wer: "mitglieder@rotonda.de" }
+  ],
+
+  vorlagen: [
+    { id: "V1", name: "Absage vor dem Event",
+      wann: "Person sagt ihre Teilnahme ab, mehr als 48 Stunden vorher, nichts bezahlt oder Erstattung kein Thema.",
+      text: "Liebe Frau [Nachname],\n\nvielen Dank für Ihre Nachricht und die rechtzeitige Absage. Wir haben Sie von der Teilnehmerliste für [Eventname] am [Datum] genommen.\n\nSchade, dass es diesmal nicht klappt. Wir freuen uns, Sie bei einer unserer nächsten Veranstaltungen zu begrüßen.",
+      intern: ["Auf die Absagen-Liste in HubSpot setzen", "Bereits bezahlt? Dann Rückerstattung prüfen (V2)"] },
+
+    { id: "V2", name: "Storno mit Rückerstattung",
+      wann: "Person hat bezahlt und sagt mehr als 48 Stunden vorher ab, oder fragt nach Stornierung.",
+      text: "Lieber Herr [Nachname],\n\nvielen Dank für Ihre Nachricht. Da Sie mehr als 48 Stunden vor Beginn absagen, ist die Stornierung kostenfrei. Ich habe die Rückerstattung von [Betrag] veranlasst. Den Beleg finden Sie im Anhang, eine separate Stornorechnung erhalten Sie nicht.\n\nWir freuen uns, Sie bei einer unserer nächsten Veranstaltungen zu begrüßen.",
+      variante: "Innerhalb der 48 Stunden: 'Eine kostenfreie Stornierung ist bis 48 Stunden vor Beginn möglich, da wir die Plätze verbindlich für unsere Gäste reservieren. Ihre Absage kam innerhalb dieser Frist, deshalb können wir den Betrag leider nicht erstatten. Vielen Dank für Ihr Verständnis.'",
+      intern: ["Auf die Absagen-Liste setzen", "Rückerstattung veranlassen, Gutschrift selbst erstellen und mitschicken"] },
+
+    { id: "V3", name: "Kurzfristige Absage oder Krankheit",
+      wann: "Absage am Eventtag oder kurz vorher, Krankheit, persönlicher Grund.",
+      text: "Liebe Frau [Nachname],\n\nvielen Dank, dass Sie uns Bescheid geben. Wir wünschen Ihnen gute Besserung. Ich habe meine Kollegin [Name] informiert, sie meldet sich bei Bedarf persönlich bei Ihnen.\n\nWir freuen uns, Sie bald wieder bei uns zu begrüßen.",
+      intern: ["An die Eventverantwortliche weiterleiten", "Sie entscheidet über eine mögliche Ausfallpauschale"] },
+
+    { id: "V4", name: "Nicht-Mitglied möchte vorab eine Rechnung",
+      wann: "Gast fragt vor der Anmeldung nach einer Rechnung oder nach Zahlung auf Rechnung.",
+      text: "Sehr geehrter Herr [Nachname],\n\nvielen Dank für Ihr Interesse an [Eventname]. Als Gast melden Sie sich über Eventbrite an. Dort laufen auch Zahlung und Rechnungsstellung. Die Rechnung erhalten Sie nach der Zahlung automatisch von Eventbrite, eine Rechnung vorab können wir daher nicht ausstellen.\n\nBitte tragen Sie bei der Anmeldung Ihre Rechnungsdaten vollständig ein. Hier geht es zur Anmeldung: [Link]\n\nWir freuen uns auf Ihre Teilnahme.",
+      intern: [] },
+
+    { id: "V5", name: "Name oder Rechnungsdaten bei Eventbrite ändern",
+      wann: "Falscher Teilnehmername oder falsche Rechnungsdaten bei einer Eventbrite-Buchung.",
+      text: "Sehr geehrte Frau [Nachname],\n\nvielen Dank für Ihre Nachricht. Da Buchung und Rechnung über Eventbrite laufen, können Sie die Daten dort selbst ändern:\n\n1. Mit der E-Mail-Adresse der Bestellung bei Eventbrite anmelden\n2. Unter „Tickets“ die Bestellung aufrufen\n3. Über „Bearbeiten“ Namen oder Rechnungsdaten korrigieren\n4. Die aktualisierte Rechnung erneut herunterladen\n\nWird Ihnen die Bearbeitung nicht angezeigt, geben Sie uns bitte kurz Bescheid.",
+      intern: [] },
+
+    { id: "V6", name: "Ungültige Mitgliedsnummer",
+      wann: "Anmeldung mit einer Mitgliedsnummer, die nicht existiert.",
+      text: "Sehr geehrte Frau [Nachname],\n\nvielen Dank für Ihre Anmeldung zu [Eventname] am [Datum]. Bei der Prüfung ist uns aufgefallen, dass die angegebene Mitgliedsnummer [Nummer] nicht gültig ist.\n\nDamit Ihre Anmeldung bestehen bleibt, sende ich Ihnen gerne eine Rechnung über den Gästebeitrag von [Betrag]. So ersparen Sie sich eine Neuanmeldung. Falls Sie unter diesen Umständen nicht teilnehmen möchten, geben Sie mir bitte kurz Bescheid.\n\nAls Nicht-Mitglied können Sie bis zu dreimal an unseren Veranstaltungen teilnehmen. Bei Interesse an einer Mitgliedschaft stelle ich gerne den Kontakt zu meiner Kollegin her.",
+      intern: ["Rechnung über den Gästebeitrag erstellen, sobald die Person zustimmt"] },
+
+    { id: "V7", name: "Fremde Mitgliedsnummer angegeben",
+      wann: "Person nutzt die Mitgliedsnummer einer anderen Person, z. B. des Chefs oder Kollegen.",
+      text: "Sehr geehrte Frau [Nachname],\n\nvielen Dank für Ihre Anmeldung zu [Eventname] am [Datum]. Angegeben haben Sie die persönliche Mitgliedsnummer von [Name des Mitglieds]. Unsere Mitglieder erhalten einen vergünstigten Beitrag, die Nummer ist aber persönlich und nicht übertragbar.\n\nWir müssten Ihre Anmeldung daher auf den Gästepreis von [Betrag] anpassen (Mitgliederpreis: [Betrag]). Wenn Sie einverstanden sind, sende ich Ihnen den Link zur Anpassung. Bei Fragen erreichen Sie mich gerne auch telefonisch.\n\nIch freue mich auf Ihre Teilnahme.",
+      intern: ["Nach Zustimmung Zahlungslink zur Differenz schicken"] },
+
+    { id: "V8", name: "Nicht-Mitglied hat teilgenommen, Gebühr fehlt",
+      wann: "Nachberechnung nach einer Veranstaltung, an der ein Nicht-Mitglied ohne Zahlung teilgenommen hat.",
+      text: "Sehr geehrter Herr [Nachname],\n\nvielen Dank für Ihre Teilnahme an [Eventname]. Wir hoffen, Sie konnten gute Impulse mitnehmen.\n\nDa Sie als Nicht-Mitglied teilgenommen haben, berechnen wir der Richtigkeit halber die Teilnahmegebühr nach. Bitte nutzen Sie dafür innerhalb der nächsten drei Tage diesen Zahlungslink: [Zahlungslink]\n\nAls Nicht-Mitglied können Sie bis zu dreimal an unseren Veranstaltungen teilnehmen. Wir freuen uns auf Ihren nächsten Besuch.",
+      intern: ["Zahlungseingang nach drei Tagen prüfen"] },
+
+    { id: "V9", name: "No-Show ohne Absage (Ausfallpauschale)",
+      wann: "Person war angemeldet, ist nicht erschienen und hat nicht abgesagt.",
+      text: "Sehr geehrter Herr [Nachname],\n\nSie hatten sich für [Eventname] am [Datum] angemeldet, haben aber nicht teilgenommen und uns vorab keine Absage geschickt.\n\nDa die Plätze begrenzt sind und wir sie verbindlich reservieren, weisen wir bei der Anmeldung auf eine Ausfallpauschale von [Betrag] hin, wenn die Stornierungsfrist nicht eingehalten wird. Bitte nutzen Sie für den Ausgleich diesen Zahlungslink: [Zahlungslink]\n\nVielen Dank für Ihr Verständnis. Wir hoffen, Sie bei einer unserer nächsten Veranstaltungen begrüßen zu dürfen.",
+      intern: ["BCC an HubSpot", "Zahlungseingang prüfen"] },
+
+    { id: "V10", name: "Wie melde ich mich an?",
+      wann: "Anmeldung klappt nicht, Person weiß nicht wie, oder fragt nach Teilnahme bzw. Begleitperson.",
+      text: "Lieber Herr [Nachname],\n\nvielen Dank für Ihr Interesse an [Eventname]. Sie können sich direkt auf der Veranstaltungsseite anmelden: [Link]\n\nGanz unten auf der Seite finden Sie die Anmeldung für Mitglieder, für Nicht-Mitglieder und das Formular für Begleitpersonen. Falls es dabei hakt, melden Sie sich gerne bei uns.\n\nWir freuen uns auf Ihre Teilnahme.",
+      intern: [] },
+
+    { id: "V11", name: "Kurzfristige Teilnahme",
+      wann: "Person möchte noch am selben oder nächsten Tag dazukommen.",
+      text: "Liebe Frau [Nachname],\n\ngerne können Sie noch kurzfristig dazukommen. Bitte nutzen Sie dafür zeitnah diesen Zahlungslink: [Zahlungslink]\n\nSobald die Zahlung eingegangen ist, stehen Sie auf der Teilnehmerliste und erhalten die Teilnahme-Mail mit allen Details.\n\nWir freuen uns auf Sie.",
+      intern: ["Nach Zahlungseingang Teilnahme-Mail schicken lassen"] },
+
+    { id: "V12", name: "Rechnungsadresse ändern",
+      wann: "Firmenname, 'GmbH' oder Adresse auf der Rechnung fehlt oder ist falsch.",
+      text: "Liebe Frau [Nachname],\n\nvielen Dank für Ihre Nachricht. Wäre es für Sie in Ordnung, wenn wir [die Adresse / den Zusatz „GmbH“] handschriftlich mit Firmenstempel auf der Rechnung ergänzen? Und soll diese Rechnungsadresse künftig dauerhaft bei uns hinterlegt werden?\n\nNach Ihrer Rückmeldung erhalten Sie die angepasste Rechnung umgehend.",
+      intern: ["Rechnung anpassen", "Bei Zustimmung Adresse in HubSpot hinterlegen"] },
+
+    { id: "V13", name: "Rechnung ging an eine andere Person",
+      wann: "Assistenz oder Kollegin vermisst eine Rechnung, weil die angemeldete Person sie bekommen hat.",
+      text: "Liebe Frau [Nachname],\n\nvielen Dank für Ihre Nachricht. Sie haben [Name] mit seiner eigenen E-Mail-Adresse angemeldet. Deshalb ging die Rechnung direkt an ihn.\n\nUnter diesem Link können Sie die Rechnung ebenfalls einsehen und herunterladen: [Link]",
+      intern: [] },
+
+    { id: "V14", name: "Von der Warteliste nachgerückt",
+      wann: "Proaktive Mail: ein Platz ist frei geworden.",
+      text: "Liebe Frau [Nachname],\n\nwir freuen uns, Ihnen mitteilen zu können, dass wir Sie von der Warteliste auf die Gästeliste setzen konnten. Ihre Teilnahme ist damit verbindlich vorgemerkt:\n\n[Eventname]\n[Datum, Uhrzeit]\n[Ort]\n\nFalls Sie doch nicht teilnehmen können, geben Sie uns bitte bis 48 Stunden vorher Bescheid. Wir freuen uns auf Sie.",
+      intern: ["Auf die Teilnehmerliste setzen"] },
+
+    { id: "V15", name: "Aus dem Verteiler nehmen",
+      wann: "Person möchte keine Mails oder Einladungen mehr bekommen.",
+      text: "Liebe Frau [Nachname],\n\nvielen Dank für Ihre Nachricht. Wir haben Sie aus unserem Verteiler genommen. Sollten Sie dennoch eine Mail von uns erhalten, geben Sie uns bitte kurz Bescheid.\n\nWenn Sie später wieder Interesse an unseren Veranstaltungen haben, melden Sie sich gerne jederzeit.",
+      intern: ["Kontakt in HubSpot vom Marketing-Verteiler abmelden"] },
+
+    { id: "V16", name: "Zahlung noch nicht eingegangen",
+      wann: "Rückfrage zum Zahlungsstatus oder Zahlung fehlt.",
+      text: "Liebe Frau [Nachname],\n\nbisher ist Ihre Zahlung für [Eventname] noch nicht bei uns eingegangen. Würden Sie das bitte noch einmal prüfen? Hier finden Sie den Zahlungslink: [Zahlungslink]\n\nVielen Dank für Ihre Unterstützung.",
+      variante: "Nach Prüfung eingegangen: 'Ihre Zahlung ist eingegangen, vielen Dank. Entschuldigen Sie bitte das Hin und Her.'",
+      intern: ["Zahlungseingang in HubSpot prüfen"] }
+  ]
+};
+
+/* ===== ENDE WISSEN ===== */
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const W=window.ROTONDA_WISSEN;
+const KEY_NAME='rotonda_gemini_key';
+let last=null;
+
+// Initialisierung
+{
+  W.vorlagen.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.id+' · '+v.name;$('typ').appendChild(o)});
+}
+const savedKey=localStorage.getItem(KEY_NAME);
+if(savedKey){$('apiKey').value=savedKey}else{$('settings').open=true}
+
+function setStatus(msg,kind){const s=$('status');s.textContent=msg;s.className='status show'+(kind?' '+kind:'')}
+function clearStatus(){$('status').className='status'}
+
+$('saveKey').addEventListener('click',()=>{const k=$('apiKey').value.trim();if(!k){setStatus('Bitte zuerst einen API-Key einfügen.','err');return}localStorage.setItem(KEY_NAME,k);setStatus('API-Key wurde lokal gespeichert.','ok')});
+$('clearKey').addEventListener('click',()=>{localStorage.removeItem(KEY_NAME);$('apiKey').value='';setStatus('API-Key wurde gelöscht.','ok')});
+
+function buildPrompt(mail,zusatz,typ,wunsch,vorher){
+  const vorlagen=W.vorlagen.map(v=>`### ${v.id} · ${v.name}\nWann: ${v.wann}\nVorlage:\n${v.text}${v.variante?`\nVariante: ${v.variante}`:''}\nIntern: ${(v.intern||[]).join('; ')||'–'}`).join('\n\n');
+  const zust=W.zustaendigkeiten.map(z=>`- ${z.thema}: ${z.wer}`).join('\n');
+  return `Du schreibst Antwortentwürfe für das Postfach anmeldung@rotonda.de des Rotonda Business Clubs (Business-Netzwerk mit Events in Köln, Düsseldorf, München, Hamburg, Berlin, Frankfurt, Stuttgart).
+
+## Tonalität
+${W.ton.map(t=>'- '+t).join('\n')}
+
+## Feste Regeln
+${W.regeln.map(r=>'- '+r).join('\n')}
+
+## Fälle, die ein Mensch entscheidet (dann trotzdem einen vorsichtigen Entwurf schreiben, aber nichts zusagen)
+${W.menschEntscheidet.map(r=>'- '+r).join('\n')}
+
+## Zuständigkeiten intern
+${zust}
+
+## Vorlagen
+${vorlagen}
+
+## Aufgabe
+1. Lies die eingegangene Mail. Erkenne Absender (Name, Anrede) und das Anliegen. Achtung: Abmeldung und Anmeldung nicht verwechseln.
+2. ${typ==='auto'?'Ordne die Mail der passendsten Vorlage zu. Passt keine, nutze "Sonstiges".':'Nutze Vorlage '+typ+'.'}
+3. Schreibe die Antwort auf Basis der Vorlage, angepasst an die konkrete Mail. Übernimm Fakten aus der Mail und aus den Zusatzinfos. Erfinde nichts, setze sonst [Platzhalter].
+4. Keine Grußformel, keine Signatur.
+${vorher?`\n## Bisheriger Entwurf\n${vorher}\n\n## Änderungswunsch\n${wunsch||'Bitte neu und etwas anders formulieren.'}\nÜberarbeite den Entwurf entsprechend.`:''}
+
+## Eingegangene Mail
+"""
+${mail}
+"""
+
+## Zusatzinfos vom Team
+${zusatz||'(keine)'}
+
+Antworte ausschließlich als JSON mit diesen Feldern:
+{"vorlage_id":"V1 bis V16 oder Sonstiges","vorlage_name":"kurzer Name","anliegen":"Anliegen in einem Satz","mensch_entscheidet":true/false,"grund":"nur wenn mensch_entscheidet true: warum und an wen","antwort":"der fertige Antworttext mit Zeilenumbrüchen","interne_todos":["..."],"sicherheit":"hoch|mittel|niedrig"}`;
+}
+
+async function callGemini(prompt,temp=.3){
+  const key=$('apiKey').value.trim()||localStorage.getItem(KEY_NAME);
+  if(!key){$('settings').open=true;throw new Error('Bitte einmalig einen Google AI Studio API-Key hinterlegen (unter Einstellungen).')}
+  // Bei Überlastung: erneut versuchen, dann auf kleineres Modell ausweichen
+  const plan=[['gemini-2.5-flash',0],['gemini-2.5-flash',2500],['gemini-2.5-flash-lite',1500],['gemini-2.5-flash-lite',4000]];
+  let lastErr='';
+  for(const [model,wait] of plan){
+    if(wait){setStatus('Google ist gerade ausgelastet, neuer Versuch …');await new Promise(r=>setTimeout(r,wait))}
+    let res,data;
+    try{
+      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:temp,responseMimeType:'application/json'}})});
+      data=await res.json();
+    }catch(e){lastErr='Keine Verbindung zu Google.';continue}
+    if(res.ok){const text=(data?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n');return parseJson(text)}
+    lastErr=data?.error?.message||'Unbekannter Fehler';
+    const retry=[429,500,503,504].includes(res.status)||/high demand|overloaded|unavailable/i.test(lastErr);
+    if(!retry) throw new Error(lastErr);
+  }
+  throw new Error('Google ist gerade stark ausgelastet. Bitte in ein paar Minuten noch einmal auf „Antwort erstellen“ klicken.');
+}
+function parseJson(text){try{return JSON.parse(text)}catch(e){const m=String(text).match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw new Error('Die KI-Ausgabe konnte nicht gelesen werden. Bitte erneut versuchen.')}}
+
+
+// ===== SIGNATUR =====
+const SIG_TEXT=`Herzliche Grüße
+Rotonda Team
+anmeldung@rotonda.de
+
+Rotonda Business-Club Network GmbH
+Salierring 32, 50677 Köln
+www.rotonda.de
+M +49 221 2919 44 -00
+
+www.rotonda.de | LinkedIn: Rotonda Business Club | Instagram: @rotonda.business.club
+
+Unsere Standorte:  Berlin • Düsseldorf • Frankfurt • Hamburg • Köln • München • Stuttgart
+Sitz der Gesellschaft: Köln • Amtsgericht: Köln HRB 119452 • Geschäftsführerin: Sabine Falke`;
+const SIG_HTML=`<p style="margin:0">Herzliche Grüße</p>
+<p style="margin:0">Rotonda Team</p>
+<p style="margin:0"><a href="mailto:anmeldung@rotonda.de">anmeldung@rotonda.de</a></p>
+<p style="margin:0">&nbsp;</p>
+<p style="margin:0"><b>Rotonda Business-Club Network GmbH</b></p>
+<p style="margin:0">Salierring 32, 50677 Köln</p>
+<p style="margin:0"><a href="https://www.rotonda.de">www.rotonda.de</a></p>
+<p style="margin:0">M <a href="tel:+4922129194400">+49 221 2919 44 -00</a></p>
+<p style="margin:0">&nbsp;</p>
+<p style="margin:0"><a href="https://www.rotonda.de">www.rotonda.de</a> | <b>LinkedIn</b>: <a href="https://www.linkedin.com/company/rotonda-business-club">Rotonda Business Club</a> | <b>Instagram</b>: <a href="https://www.instagram.com/rotonda_business_club/">@rotonda.business.club</a></p>
+<p style="margin:0">&nbsp;</p>
+<p style="margin:0"><b>Unsere Standorte:</b>&nbsp; <b>Berlin • Düsseldorf • Frankfurt • Hamburg • Köln • München • Stuttgart</b></p>
+<p style="margin:0">Sitz der Gesellschaft: Köln • Amtsgericht: Köln HRB 119452 • Geschäftsführerin: Sabine Falke</p>`;
+function mailHtml(t){
+  const body=t.split(/\n{2,}/).map(par=>'<p style="margin:0 0 11pt 0">'+esc(par).replace(/\n/g,'<br>')+'</p>').join('');
+  return '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000">'+body+SIG_HTML+'</div>';
+}
+
+function placeholders(t){return [...new Set((t.match(/\[[^\]\n]{1,60}\]/g)||[]))]}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function render(r){
+  last=r;
+  $('empty').classList.add('hidden');$('results').classList.remove('hidden');
+  const sich=(r.sicherheit||'').toLowerCase();
+  $('meta').innerHTML=`<span class="chip">${esc(r.vorlage_id||'?')} · ${esc(r.vorlage_name||'')}</span>`+(sich?`<span class="chip ${sich==='niedrig'?'low':''}">Sicherheit: ${esc(sich)}</span>`:'');
+  $('anliegen').innerHTML='<b>Anliegen:</b> '+esc(r.anliegen||'');
+  if(r.mensch_entscheidet){$('warn').classList.remove('hidden');$('warn').innerHTML='<b>Bitte persönlich entscheiden:</b> '+esc(r.grund||'Sonderfall laut Playbook.')}else{$('warn').classList.add('hidden')}
+  $('antwort').value=r.antwort||'';
+  updatePh();
+  const todos=Array.isArray(r.interne_todos)?r.interne_todos:[];
+  $('todos').innerHTML=(todos.length?todos:['Nichts weiter']).map(t=>'<li>'+esc(t)+'</li>').join('')+'<li>Bei externen Antworten BCC an die HubSpot-Adresse</li>';
+}
+function updatePh(){const p=placeholders($('antwort').value);$('phBox').classList.toggle('hidden',!p.length);$('phList').innerHTML=p.map(x=>'<span class="ph">'+esc(x)+'</span>').join('')}
+$('antwort').addEventListener('input',updatePh);
+
+function busy(btn,label,on,text){$(btn).disabled=on;$(label).innerHTML=on?'<span class="loader"></span>'+text:text}
+
+$('generate').addEventListener('click',async()=>{
+  const mail=$('mail').value.trim();
+  if(mail.length<20){setStatus('Bitte zuerst die eingegangene Mail einfügen.','err');return}
+  clearStatus();busy('generate','genLabel',true,'Entwurf wird erstellt …');
+  try{render(await callGemini(buildPrompt(mail,$('zusatz').value.trim(),$('typ').value)));setStatus('Entwurf erstellt. Bitte prüfen, bevor Sie ihn senden.','ok')}
+  catch(e){setStatus(e.message,'err')}
+  finally{busy('generate','genLabel',false,'Antwort erstellen')}
+});
+$('regenerate').addEventListener('click',async()=>{
+  if(!last)return;
+  busy('regenerate','regLabel',true,'Wird überarbeitet …');
+  try{render(await callGemini(buildPrompt($('mail').value.trim(),$('zusatz').value.trim(),$('typ').value,$('wunsch').value.trim(),$('antwort').value),.5));$('wunsch').value='';setStatus('Entwurf überarbeitet.','ok')}
+  catch(e){setStatus(e.message,'err')}
+  finally{busy('regenerate','regLabel',false,'Neu formulieren')}
+});
+$('copy').addEventListener('click',async()=>{
+  const t=$('antwort').value.trim();
+  const plain=t+'\n\n'+SIG_TEXT;
+  try{
+    if(window.ClipboardItem&&navigator.clipboard.write){
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([mailHtml(t)],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+    }else{await navigator.clipboard.writeText(plain)}
+  }catch(e){const ta=document.createElement('textarea');ta.value=plain;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  const p=placeholders(t);
+  setStatus(p.length?'Kopiert inkl. Signatur. Achtung: Es sind noch '+p.length+' Platzhalter im Text.':'Kopiert inkl. Signatur. Jetzt in Outlook als Antwort einfügen.',p.length?'err':'ok');
+});
+$('reset').addEventListener('click',()=>{['mail','zusatz','wunsch','antwort'].forEach(i=>$(i).value='');$('typ').value='auto';last=null;$('results').classList.add('hidden');$('empty').classList.remove('hidden');clearStatus()});
+
+$('sigPreview').innerHTML=SIG_HTML;
+// Für Tests
+window.__ag={buildPrompt,parseJson,placeholders,render};
+</script>
+</body>
+</html>
